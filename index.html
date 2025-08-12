@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leave of Absence Letter Generator</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+        padding: 20px;
+        margin: 0;
+    }
+    h1, h2 {
+        text-align: center;
+    }
+    form {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 700px;
+        margin: auto;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+        font-size: 14px;
+    }
+    button {
+        margin-top: 15px;
+        padding: 12px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        color: white;
+        background: #007BFF;
+        font-size: 16px;
+        width: 100%;
+    }
+    button:hover {
+        background: #0056b3;
+    }
+    #letterOutput {
+        background: #fff;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        display: none;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .action-links {
+        margin-top: 15px;
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .action-links a, .action-links button {
+        background: #f0f2f5;
+        border: 1px solid #007BFF;
+        color: #007BFF;
+        padding: 8px 18px;
+        border-radius: 5px;
+        font-size: 15px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.2s, color 0.2s;
+    }
+    .action-links a:hover, .action-links button:hover {
+        background: #007BFF;
+        color: white;
+    }
+</style>
+</head>
+<body>
+
+<h1>Leave of Absence Letter Generator</h1>
+<p style="text-align:center;">Fill the form to generate a professional leave request letter and a shareable link.</p>
+
+<form id="leaveForm" autocomplete="off">
+    <label for="senderName">Full Name</label>
+    <input type="text" name="senderName" id="senderName" required aria-label="Full Name">
+
+    <label for="matricNo">Matric Number</label>
+    <input type="text" name="matricNo" id="matricNo" required aria-label="Matric Number">
+
+    <label for="level">Level</label>
+    <input type="text" name="level" id="level" required aria-label="Level">
+
+    <label for="deptName">Department Name</label>
+    <input type="text" name="deptName" id="deptName" required aria-label="Department Name">
+
+    <label for="facultyName">Faculty Name</label>
+    <input type="text" name="facultyName" id="facultyName" required aria-label="Faculty Name">
+
+    <label for="schoolName">School Name</label>
+    <input type="text" name="schoolName" id="schoolName" required aria-label="School Name">
+
+    <label for="schoolState">State</label>
+    <input type="text" name="schoolState" id="schoolState" required aria-label="State">
+
+    <label for="reason">Reason for Leave</label>
+    <select name="reason" id="reason" required aria-label="Reason for Leave">
+        <option value="">--Select Reason--</option>
+        <option>Health Issues</option>
+        <option>Financial Situation</option>
+        <option>Family Emergency</option>
+        <option>Personal Reasons</option>
+        <option>Other</option>
+    </select>
+
+    <label for="extraDetails">Additional Details</label>
+    <textarea name="extraDetails" id="extraDetails" aria-label="Additional Details"></textarea>
+
+    <button type="button" onclick="generateLetter()">Generate Letter & Link</button>
+</form>
+
+<div id="letterOutput"></div>
+
+<script>
+function escapeHTML(str) {
+    return str.replace(/[&<>"'`=\/]/g, function(s) {
+        return {
+            '&': "&amp;",
+            '<': "&lt;",
+            '>': "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+            '/': "&#x2F;",
+            '`': "&#x60;",
+            '=': "&#x3D;"
+        }[s];
+    });
+}
+
+function generateLetter() {
+    const form = document.getElementById("leaveForm");
+    const data = new FormData(form);
+    const obj = Object.fromEntries(data.entries());
+
+    if (obj.reason === "Other" && !obj.extraDetails.trim()) {
+        alert("Please provide additional details for 'Other' reason.");
+        return;
+    }
+
+    // Escape user input for HTML output
+    for (let key in obj) {
+        obj[key] = escapeHTML(obj[key]);
+    }
+
+    const letterHTML = `
+        <p>Through: Head of Department (${obj.deptName}),<br>
+        Dean of Faculty (${obj.facultyName}),<br>
+        Vice Chancellor, ${obj.schoolName}, ${obj.schoolState}.</p>
+
+        <p>Dear Sir/Madam,</p>
+
+        <p>I, ${obj.senderName} (Matric No: ${obj.matricNo}, Level: ${obj.level}),
+        hereby request a leave of absence due to ${obj.reason}.
+        ${obj.extraDetails ? "<br><br>Additional details: " + obj.extraDetails : ""}</p>
+
+        <p>Yours faithfully,<br>
+        ${obj.senderName}</p>
+    `;
+
+    const emailBody = `
+Through: Head of Department (${obj.deptName}),
+Dean of Faculty (${obj.facultyName}),
+Vice Chancellor, ${obj.schoolName}, ${obj.schoolState}.
+
+Dear Sir/Madam,
+
+I, ${obj.senderName} (Matric No: ${obj.matricNo}, Level: ${obj.level}),
+hereby request a leave of absence due to ${obj.reason}.
+${obj.extraDetails ? "\n\nAdditional details: " + obj.extraDetails : ""}
+
+Yours faithfully,
+${obj.senderName}
+    `.trim();
+
+    const shareURL = `${location.origin}${location.pathname}?${new URLSearchParams(obj).toString()}`;
+
+    const output = document.getElementById("letterOutput");
+    output.style.display = "block";
+    output.innerHTML = `
+        <h2>Generated Letter</h2>
+        ${letterHTML}
+        <div class="action-links">
+            <a href="mailto:?subject=Leave of Absence Request&body=${encodeURIComponent(emailBody)}" target="_blank">
+                📧 Send via Email
+            </a>
+            <a href="${shareURL}" target="_blank">
+                🔗 Shareable Link
+            </a>
+            <button onclick="copyLetterText()">📋 Copy Letter</button>
+            <button onclick="window.print()">🖨️ Print Letter</button>
+        </div>
+    `;
+}
+
+function copyLetterText() {
+    const output = document.getElementById("letterOutput");
+    // Extract only the letter (exclude action links)
+    const letterDiv = output.querySelector("h2 + p, h2 + div + p");
+    let text = "";
+    if (letterDiv) {
+        text = letterDiv.innerText;
+    } else {
+        // fallback: all paragraphs
+        text = Array.from(output.querySelectorAll("p")).map(p => p.innerText).join("\n\n");
+    }
+    navigator.clipboard.writeText(text).then(() => {
+        alert("Letter copied to clipboard!");
+    });
+}
+
+function loadFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("senderName")) {
+        document.querySelectorAll("#leaveForm [name]").forEach(input => {
+            if (params.has(input.name)) {
+                input.value = params.get(input.name);
+            }
+        });
+        generateLetter();
+    }
+}
+
+window.onload = loadFromURL;
+</script>
+
+</body>
+</html>
